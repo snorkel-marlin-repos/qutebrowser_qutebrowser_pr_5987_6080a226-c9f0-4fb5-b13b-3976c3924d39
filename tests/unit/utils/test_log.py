@@ -24,8 +24,8 @@ import argparse
 import itertools
 import sys
 import warnings
-import dataclasses
 
+import attr
 import pytest
 import _pytest.logging
 from PyQt5 import QtCore
@@ -412,15 +412,15 @@ def test_warning_still_errors():
 
 class TestQtMessageHandler:
 
-    @dataclasses.dataclass
+    @attr.s
     class Context:
 
         """Fake QMessageLogContext."""
 
-        function: str = None
-        category: str = None
-        file: str = None
-        line: int = None
+        function = attr.ib(default=None)
+        category = attr.ib(default=None)
+        file = attr.ib(default=None)
+        line = attr.ib(default=None)
 
     @pytest.fixture(autouse=True)
     def init_args(self):

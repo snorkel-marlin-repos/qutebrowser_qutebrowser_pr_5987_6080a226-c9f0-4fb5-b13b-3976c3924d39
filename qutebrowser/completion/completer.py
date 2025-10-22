@@ -19,9 +19,7 @@
 
 """Completer attached to a CompletionView."""
 
-import dataclasses
-from typing import TYPE_CHECKING
-
+import attr
 from PyQt5.QtCore import pyqtSlot, QObject, QTimer
 
 from qutebrowser.config import config
@@ -29,19 +27,17 @@ from qutebrowser.commands import runners
 from qutebrowser.misc import objects
 from qutebrowser.utils import log, utils, debug, objreg
 from qutebrowser.completion.models import miscmodels
-if TYPE_CHECKING:
-    from qutebrowser.browser import browsertab
 
 
-@dataclasses.dataclass
+@attr.s
 class CompletionInfo:
 
     """Context passed into all completion functions."""
 
-    config: config.Config
-    keyconf: config.KeyConfig
-    win_id: int
-    cur_tab: 'browsertab.AbstractTab'
+    config = attr.ib()
+    keyconf = attr.ib()
+    win_id = attr.ib()
+    cur_tab = attr.ib()
 
 
 class Completer(QObject):

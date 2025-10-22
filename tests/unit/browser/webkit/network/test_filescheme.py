@@ -19,9 +19,8 @@
 # along with qutebrowser.  If not, see <http://www.gnu.org/licenses/>.
 
 import os
-import dataclasses
-from typing import List
 
+import attr
 import pytest
 import bs4
 from PyQt5.QtCore import QUrl
@@ -112,18 +111,18 @@ def _file_url(path):
 
 class TestDirbrowserHtml:
 
-    @dataclasses.dataclass
+    @attr.s
     class Parsed:
 
-        parent: str
-        folders: List[str]
-        files: List[str]
+        parent = attr.ib()
+        folders = attr.ib()
+        files = attr.ib()
 
-    @dataclasses.dataclass
+    @attr.s
     class Item:
 
-        link: str
-        text: str
+        link = attr.ib()
+        text = attr.ib()
 
     @pytest.fixture
     def parser(self):

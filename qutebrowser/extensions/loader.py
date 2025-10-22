@@ -25,8 +25,9 @@ import sys
 import pathlib
 import importlib
 import argparse
-import dataclasses
 from typing import Callable, Iterator, List, Optional, Set, Tuple
+
+import attr
 
 from PyQt5.QtCore import pyqtSlot
 
@@ -40,17 +41,17 @@ from qutebrowser.misc import objects
 _module_infos = []
 
 
-@dataclasses.dataclass
+@attr.s
 class InitContext:
 
     """Context an extension gets in its init hook."""
 
-    data_dir: pathlib.Path
-    config_dir: pathlib.Path
-    args: argparse.Namespace
+    data_dir: pathlib.Path = attr.ib()
+    config_dir: pathlib.Path = attr.ib()
+    args: argparse.Namespace = attr.ib()
 
 
-@dataclasses.dataclass
+@attr.s
 class ModuleInfo:
 
     """Information attached to an extension module.
@@ -58,18 +59,19 @@ class ModuleInfo:
     This gets used by qutebrowser.api.hook.
     """
 
-    skip_hooks: bool = False
-    init_hook: Optional[Callable] = None
-    config_changed_hooks: List[Tuple[Optional[str], Callable]] = dataclasses.field(
-        default_factory=list)
+    _ConfigChangedHooksType = List[Tuple[Optional[str], Callable]]
+
+    skip_hooks: bool = attr.ib(False)
+    init_hook: Optional[Callable] = attr.ib(None)
+    config_changed_hooks: _ConfigChangedHooksType = attr.ib(attr.Factory(list))
 
 
-@dataclasses.dataclass
+@attr.s
 class ExtensionInfo:
 
     """Information about a qutebrowser extension."""
 
-    name: str
+    name: str = attr.ib()
 
 
 def add_module_info(module: types.ModuleType) -> ModuleInfo:

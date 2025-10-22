@@ -19,15 +19,11 @@
 
 """Tests for webelement.tabhistory."""
 
-import dataclasses
-from typing import Any
-
-import pytest
-pytest.importorskip('PyQt5.QtWebKit')
+import attr
 from PyQt5.QtCore import QUrl, QPoint
-from PyQt5.QtWebKit import QWebHistory
+import pytest
 
-from qutebrowser.browser.webkit import tabhistory
+tabhistory = pytest.importorskip('qutebrowser.browser.webkit.tabhistory')
 from qutebrowser.misc.sessions import TabHistoryItem as Item
 from qutebrowser.utils import qtutils
 
@@ -54,11 +50,11 @@ ITEMS = [
 ]
 
 
-@dataclasses.dataclass
+@attr.s
 class Objects:
 
-    history: QWebHistory
-    user_data: Any
+    history = attr.ib()
+    user_data = attr.ib()
 
 
 @pytest.fixture

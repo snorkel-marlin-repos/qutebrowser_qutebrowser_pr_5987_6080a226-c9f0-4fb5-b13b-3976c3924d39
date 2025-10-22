@@ -31,7 +31,7 @@ class DummyBox:
 
     """A dummy QMessageBox returned when --no-err-windows is used."""
 
-    def exec(self):
+    def exec_(self):
         pass
 
 

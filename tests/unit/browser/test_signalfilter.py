@@ -20,8 +20,8 @@
 """Tests for browser.signalfilter."""
 
 import logging
-import dataclasses
 
+import attr
 import pytest
 from PyQt5.QtCore import pyqtSignal, pyqtSlot, QObject
 
@@ -46,11 +46,11 @@ class Signaller(QObject):
         self.filtered_signal_arg = s
 
 
-@dataclasses.dataclass
+@attr.s
 class Objects:
 
-    signal_filter: signalfilter.SignalFilter
-    signaller: Signaller
+    signal_filter = attr.ib()
+    signaller = attr.ib()
 
 
 @pytest.fixture

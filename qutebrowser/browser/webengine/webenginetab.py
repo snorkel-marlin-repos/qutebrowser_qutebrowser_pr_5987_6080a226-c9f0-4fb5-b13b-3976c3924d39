@@ -1000,20 +1000,19 @@ class _WebEngineScripts(QObject):
         code = javascript.assemble('stylesheet', 'set_css', css)
         self._tab.run_js_async(code)
 
-    def _inject_js(self, name, js_code, *,
-                   world=QWebEngineScript.ApplicationWorld,
-                   injection_point=QWebEngineScript.DocumentCreation,
-                   subframes=False):
+    def _inject_early_js(self, name, js_code, *,
+                         world=QWebEngineScript.ApplicationWorld,
+                         subframes=False):
         """Inject the given script to run early on a page load."""
         script = QWebEngineScript()
-        script.setInjectionPoint(injection_point)
+        script.setInjectionPoint(QWebEngineScript.DocumentCreation)
         script.setSourceCode(js_code)
         script.setWorldId(world)
         script.setRunsOnSubFrames(subframes)
         script.setName(f'_qute_{name}')
         self._widget.page().scripts().insert(script)
 
-    def _remove_js(self, name):
+    def _remove_early_js(self, name):
         """Remove an early QWebEngineScript."""
         scripts = self._widget.page().scripts()
         script = scripts.findScript(f'_qute_{name}')
@@ -1029,7 +1028,7 @@ class _WebEngineScripts(QObject):
             utils.read_file('javascript/caret.js'),
         )
         # FIXME:qtwebengine what about subframes=True?
-        self._inject_js('js', js_code, subframes=True)
+        self._inject_early_js('js', js_code, subframes=True)
         self._init_stylesheet()
 
         self._greasemonkey.scripts_reloaded.connect(
@@ -1043,14 +1042,14 @@ class _WebEngineScripts(QObject):
         Partially inspired by QupZilla:
         https://github.com/QupZilla/qupzilla/blob/v2.0/src/lib/app/mainapplication.cpp#L1063-L1101
         """
-        self._remove_js('stylesheet')
+        self._remove_early_js('stylesheet')
         css = shared.get_user_stylesheet()
         js_code = javascript.wrap_global(
             'stylesheet',
             utils.read_file('javascript/stylesheet.js'),
             javascript.assemble('stylesheet', 'set_css', css),
         )
-        self._inject_js('stylesheet', js_code, subframes=True)
+        self._inject_early_js('stylesheet', js_code, subframes=True)
 
     @pyqtSlot()
     def _inject_all_greasemonkey_scripts(self):
@@ -1138,27 +1137,30 @@ class _WebEngineScripts(QObject):
         if not config.val.content.site_specific_quirks:
             return
 
+        page_scripts = self._widget.page().scripts()
         quirks = [
             (
-                'whatsapp_web',
+                'whatsapp_web_quirk',
                 QWebEngineScript.DocumentReady,
                 QWebEngineScript.ApplicationWorld,
             ),
         ]
         if not qtutils.version_check('5.13'):
-            quirks.append(('globalthis',
+            quirks.append(('globalthis_quirk',
                            QWebEngineScript.DocumentCreation,
                            QWebEngineScript.MainWorld))
-            quirks.append(('object_fromentries',
+            quirks.append(('object_fromentries_quirk',
                            QWebEngineScript.DocumentCreation,
                            QWebEngineScript.MainWorld))
 
         for filename, injection_point, world in quirks:
-            src = utils.read_file(f'javascript/quirks/{filename}.user.js')
-            self._inject_js(
-                f'quirk_{filename}', src,
-                world=world, injection_point=injection_point
-            )
+            script = QWebEngineScript()
+            script.setName(filename)
+            script.setWorldId(world)
+            script.setInjectionPoint(injection_point)
+            src = utils.read_file("javascript/{}.user.js".format(filename))
+            script.setSourceCode(src)
+            page_scripts.insert(script)
 
 
 class WebEngineTabPrivate(browsertab.AbstractTabPrivate):
@@ -1527,7 +1529,6 @@ class WebEngineTab(browsertab.AbstractTab):
         # However, self.url() is not available yet and the requested URL
         # might not match the URL we get from the error - so we just apply a
         # heuristic here.
-        assert self.data.last_navigation is not None
         if (show_non_overr_cert_error and
                 url.matches(self.data.last_navigation.url, QUrl.RemoveScheme)):
             self._show_error_page(url, str(error))

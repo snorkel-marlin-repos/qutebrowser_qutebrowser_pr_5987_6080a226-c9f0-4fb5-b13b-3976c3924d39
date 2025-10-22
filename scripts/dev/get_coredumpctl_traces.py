@@ -26,7 +26,8 @@ import sys
 import argparse
 import subprocess
 import tempfile
-import dataclasses
+
+import attr
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir,
                                 os.pardir))
@@ -34,18 +35,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir,
 from scripts import utils
 
 
-@dataclasses.dataclass
+@attr.s
 class Line:
 
     """A line in "coredumpctl list"."""
 
-    time: str
-    pid: int
-    uid: int
-    gid: int
-    sig: int
-    present: bool
-    exe: str
+    time = attr.ib()
+    pid = attr.ib()
+    uid = attr.ib()
+    gid = attr.ib()
+    sig = attr.ib()
+    present = attr.ib()
+    exe = attr.ib()
 
 
 def _convert_present(data):

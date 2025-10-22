@@ -32,9 +32,9 @@ handle what we actually think we do.
 """
 
 import itertools
-import dataclasses
 from typing import cast, overload, Iterable, Iterator, List, Mapping, Optional, Union
 
+import attr
 from PyQt5.QtCore import Qt, QEvent
 from PyQt5.QtGui import QKeySequence, QKeyEvent
 
@@ -336,7 +336,7 @@ def _parse_single_key(keystr: str) -> str:
     return 'Shift+' + keystr if keystr.isupper() else keystr
 
 
-@dataclasses.dataclass(frozen=True, order=True)
+@attr.s(frozen=True)
 class KeyInfo:
 
     """A key with optional modifiers.
@@ -346,8 +346,8 @@ class KeyInfo:
         modifiers: A Qt::KeyboardModifiers enum value.
     """
 
-    key: Qt.Key
-    modifiers: _ModifierType
+    key: Qt.Key = attr.ib()
+    modifiers: _ModifierType = attr.ib()
 
     @classmethod
     def from_event(cls, e: QKeyEvent) -> 'KeyInfo':

@@ -25,8 +25,8 @@ import math
 import warnings
 import inspect
 import functools
-import dataclasses
 
+import attr
 import pytest
 import hypothesis
 from hypothesis import strategies
@@ -1350,14 +1350,14 @@ class TestQssColor:
             klass().to_py(val)
 
 
-@dataclasses.dataclass
+@attr.s
 class FontDesc:
 
-    style: QFont.Style
-    weight: QFont.Weight
-    pt: int
-    px: int
-    family: str
+    style = attr.ib()
+    weight = attr.ib()
+    pt = attr.ib()
+    px = attr.ib()
+    family = attr.ib()
 
 
 class TestFont:

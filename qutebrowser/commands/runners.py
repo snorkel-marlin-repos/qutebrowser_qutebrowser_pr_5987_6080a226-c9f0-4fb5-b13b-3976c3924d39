@@ -22,15 +22,14 @@
 import traceback
 import re
 import contextlib
-import dataclasses
-from typing import (TYPE_CHECKING, Callable, Dict, Iterator, Mapping, MutableMapping,
-                    List, Optional)
+from typing import TYPE_CHECKING, Callable, Dict, Iterator, Mapping, MutableMapping
 
+import attr
 from PyQt5.QtCore import pyqtSlot, QUrl, QObject
 
 from qutebrowser.api import cmdutils
 from qutebrowser.config import config
-from qutebrowser.commands import cmdexc, command
+from qutebrowser.commands import cmdexc
 from qutebrowser.utils import message, objreg, qtutils, usertypes, utils
 from qutebrowser.misc import split, objects
 from qutebrowser.keyinput import macros, modeman
@@ -43,14 +42,14 @@ _ReplacementFunction = Callable[['tabbedbrowser.TabbedBrowser'], str]
 last_command = {}
 
 
-@dataclasses.dataclass
+@attr.s
 class ParseResult:
 
     """The result of parsing a commandline."""
 
-    cmd: Optional[command.Command]
-    args: Optional[List[str]]
-    cmdline: List[str]
+    cmd = attr.ib()
+    args = attr.ib()
+    cmdline = attr.ib()
 
 
 def _url(tabbed_browser):

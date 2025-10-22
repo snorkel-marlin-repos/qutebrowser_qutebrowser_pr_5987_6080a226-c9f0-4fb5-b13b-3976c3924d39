@@ -24,9 +24,9 @@ import sys
 import json
 import os.path
 import socket
-import dataclasses
 from http import HTTPStatus
 
+import attr
 import pytest
 from PyQt5.QtCore import pyqtSignal, QUrl
 
@@ -100,13 +100,13 @@ class Request(testprocess.Line):
         return NotImplemented
 
 
-@dataclasses.dataclass(frozen=True)
+@attr.s(frozen=True, eq=False, hash=True)
 class ExpectedRequest:
 
     """Class to compare expected requests easily."""
 
-    verb: str
-    path: int
+    verb = attr.ib()
+    path = attr.ib()
 
     @classmethod
     def from_request(cls, request):

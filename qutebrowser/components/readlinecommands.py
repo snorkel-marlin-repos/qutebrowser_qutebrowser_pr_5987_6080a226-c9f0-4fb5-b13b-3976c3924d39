@@ -39,11 +39,7 @@ class _ReadlineBridge:
 
     def _widget(self) -> Optional[QLineEdit]:
         """Get the currently active QLineEdit."""
-        # FIXME add this to api.utils or so
-        qapp = QApplication.instance()
-        assert qapp is not None
-        w = qapp.focusWidget()
-
+        w = QApplication.instance().focusWidget()
         if isinstance(w, QLineEdit):
             return w
         else:

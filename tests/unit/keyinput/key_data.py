@@ -22,13 +22,12 @@
 
 """Data used by test_keyutils.py to test all keys."""
 
-import dataclasses
-from typing import Optional
 
+import attr
 from PyQt5.QtCore import Qt
 
 
-@dataclasses.dataclass(order=True)
+@attr.s
 class Key:
 
     """A key with expected values.
@@ -41,21 +40,21 @@ class Key:
         member: The numeric value.
     """
 
-    attribute: str
-    name: Optional[str] = None
-    text: str = ''
-    uppertext: str = ''
-    member: Optional[int] = None
-    qtest: bool = True
+    attribute = attr.ib()
+    name = attr.ib(None)
+    text = attr.ib('')
+    uppertext = attr.ib('')
+    member = attr.ib(None)
+    qtest = attr.ib(True)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.attribute:
             self.member = getattr(Qt, 'Key_' + self.attribute, None)
         if self.name is None:
             self.name = self.attribute
 
 
-@dataclasses.dataclass(order=True)
+@attr.s
 class Modifier:
 
     """A modifier with expected values.
@@ -67,11 +66,11 @@ class Modifier:
         member: The numeric value.
     """
 
-    attribute: str
-    name: Optional[str] = None
-    member: Optional[int] = None
+    attribute = attr.ib()
+    name = attr.ib(None)
+    member = attr.ib(None)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         self.member = getattr(Qt, self.attribute + 'Modifier')
         if self.name is None:
             self.name = self.attribute

@@ -20,8 +20,9 @@
 """Infrastructure for intercepting requests."""
 
 import enum
-import dataclasses
 from typing import Callable, List, Optional
+
+import attr
 
 from PyQt5.QtCore import QUrl
 
@@ -61,21 +62,21 @@ class RedirectException(Exception):
     """Raised when the request was invalid, or a request was already made."""
 
 
-@dataclasses.dataclass
+@attr.s
 class Request:
 
     """A request which can be intercepted/blocked."""
 
     #: The URL of the page being shown.
-    first_party_url: Optional[QUrl]
+    first_party_url: Optional[QUrl] = attr.ib()
 
     #: The URL of the file being requested.
-    request_url: QUrl
+    request_url: QUrl = attr.ib()
 
-    is_blocked: bool = False
+    is_blocked: bool = attr.ib(False)
 
     #: The resource type of the request. None if not supported on this backend.
-    resource_type: Optional[ResourceType] = None
+    resource_type: Optional[ResourceType] = attr.ib(None)
 
     def block(self) -> None:
         """Block this request."""
