@@ -21,9 +21,8 @@
 """Test the built-in directory browser."""
 
 import os
-import dataclasses
-from typing import List
 
+import attr
 import pytest
 import bs4
 
@@ -105,21 +104,21 @@ class DirLayout:
         return os.path.normpath(str(self.base))
 
 
-@dataclasses.dataclass
+@attr.s
 class Parsed:
 
-    path: str
-    parent: str
-    folders: List[str]
-    files: List[str]
+    path = attr.ib()
+    parent = attr.ib()
+    folders = attr.ib()
+    files = attr.ib()
 
 
-@dataclasses.dataclass
+@attr.s
 class Item:
 
-    path: str
-    link: str
-    text: str
+    path = attr.ib()
+    link = attr.ib()
+    text = attr.ib()
 
 
 def parse(quteproc):

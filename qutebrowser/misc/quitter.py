@@ -32,6 +32,7 @@ import subprocess
 from typing import Iterable, Mapping, MutableSequence, Sequence, cast
 
 from PyQt5.QtCore import QObject, pyqtSignal, QTimer
+from PyQt5.QtWidgets import QApplication
 try:
     import hunter
 except ImportError:
@@ -266,7 +267,7 @@ class Quitter(QObject):
             else:
                 print("Now logging late shutdown.", file=sys.stderr)
                 hunter.trace()
-        objects.qapp.exit(status)
+        QApplication.instance().exit(status)
 
 
 @cmdutils.register(name='quit')
@@ -310,6 +311,7 @@ def restart() -> None:
 def init(args: argparse.Namespace) -> None:
     """Initialize the global Quitter instance."""
     global instance
-    instance = Quitter(args=args, parent=objects.qapp)
+    qapp = QApplication.instance()
+    instance = Quitter(args=args, parent=qapp)
     instance.shutting_down.connect(log.shutdown_log)
-    objects.qapp.lastWindowClosed.connect(instance.on_last_window_closed)
+    qapp.lastWindowClosed.connect(instance.on_last_window_closed)

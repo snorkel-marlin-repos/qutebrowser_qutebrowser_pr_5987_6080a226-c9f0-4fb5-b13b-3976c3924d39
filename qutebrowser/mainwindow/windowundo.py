@@ -20,28 +20,26 @@
 """Code for :undo --window."""
 
 import collections
-import dataclasses
-from typing import MutableSequence, cast, TYPE_CHECKING
+from typing import MutableSequence, cast
 
-from PyQt5.QtCore import QObject, QByteArray
+import attr
+from PyQt5.QtCore import QObject
+from PyQt5.QtWidgets import QApplication
 
 from qutebrowser.config import config
 from qutebrowser.mainwindow import mainwindow
-from qutebrowser.misc import objects
-if TYPE_CHECKING:
-    from qutebrowser.mainwindow import tabbedbrowser
 
 
 instance = cast('WindowUndoManager', None)
 
 
-@dataclasses.dataclass
+@attr.s
 class _WindowUndoEntry:
 
     """Information needed for :undo -w."""
 
-    geometry: QByteArray
-    tab_stack: 'tabbedbrowser.UndoStackType'
+    geometry = attr.ib()
+    tab_stack = attr.ib()
 
 
 class WindowUndoManager(QObject):
@@ -51,7 +49,7 @@ class WindowUndoManager(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._undos: MutableSequence[_WindowUndoEntry] = collections.deque()
-        objects.qapp.window_closing.connect(self._on_window_closing)
+        QApplication.instance().window_closing.connect(self._on_window_closing)
         config.instance.changed.connect(self._on_config_changed)
 
     @config.change_filter('tabs.undo_stack_size')
@@ -90,4 +88,4 @@ class WindowUndoManager(QObject):
 
 def init():
     global instance
-    instance = WindowUndoManager(parent=objects.qapp)
+    instance = WindowUndoManager(parent=QApplication.instance())

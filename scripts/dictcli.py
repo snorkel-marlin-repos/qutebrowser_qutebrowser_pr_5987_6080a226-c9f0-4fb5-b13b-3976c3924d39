@@ -31,8 +31,8 @@ import os
 import sys
 import re
 import urllib.request
-import dataclasses
-from typing import Optional
+
+import attr
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir))
 from qutebrowser.browser.webengine import spell
@@ -52,17 +52,17 @@ class InvalidLanguageError(Exception):
         super().__init__(msg)
 
 
-@dataclasses.dataclass
+@attr.s
 class Language:
 
     """Dictionary language specs."""
 
-    code: str
-    name: str
-    remote_filename: str
-    local_filename: Optional[str] = None
+    code = attr.ib()
+    name = attr.ib()
+    remote_filename = attr.ib()
+    local_filename = attr.ib(default=None)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.local_filename is None:
             self.local_filename = spell.local_filename(self.code)
 

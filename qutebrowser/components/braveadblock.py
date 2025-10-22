@@ -108,7 +108,7 @@ _RESOURCE_TYPE_STRINGS = {
 }
 
 
-def _resource_type_to_string(resource_type: Optional[ResourceType]) -> str:
+def resource_type_to_string(resource_type: Optional[ResourceType]) -> str:
     return _RESOURCE_TYPE_STRINGS.get(resource_type, "other")
 
 
@@ -141,11 +141,7 @@ class BraveAdBlocker:
             # use of this adblocking module.
             return False
 
-        if (
-            first_party_url is None
-            or not first_party_url.isValid()
-            or first_party_url.scheme() == "file"
-        ):
+        if first_party_url is None or not first_party_url.isValid():
             # FIXME: It seems that when `first_party_url` is None, every URL
             # I try is blocked. This may have been a result of me incorrectly
             # using the upstream library, or an upstream bug. For now we don't
@@ -161,7 +157,7 @@ class BraveAdBlocker:
         result = self._engine.check_network_urls(
             request_url.toString(),
             first_party_url.toString(),
-            _resource_type_to_string(resource_type),
+            resource_type_to_string(resource_type),
         )
 
         if not result.matched:

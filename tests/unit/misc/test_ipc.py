@@ -25,10 +25,9 @@ import getpass
 import logging
 import json
 import hashlib
-import dataclasses
 from unittest import mock
-from typing import Optional, List
 
+import attr
 import pytest
 from PyQt5.QtCore import pyqtSignal, QObject
 from PyQt5.QtNetwork import QLocalServer, QLocalSocket, QAbstractSocket
@@ -617,13 +616,13 @@ def test_ipcserver_socket_none_error(ipc_server, caplog):
 
 class TestSendOrListen:
 
-    @dataclasses.dataclass
+    @attr.s
     class Args:
 
-        no_err_windows: bool
-        basedir: str
-        command: List[str]
-        target: Optional[str]
+        no_err_windows = attr.ib()
+        basedir = attr.ib()
+        command = attr.ib()
+        target = attr.ib()
 
     @pytest.fixture
     def args(self):

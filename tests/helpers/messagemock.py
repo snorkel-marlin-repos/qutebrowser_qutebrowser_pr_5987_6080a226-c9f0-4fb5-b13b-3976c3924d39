@@ -20,45 +20,35 @@
 """pytest helper to monkeypatch the message module."""
 
 import logging
-import dataclasses
 
+import attr
 import pytest
-from PyQt5.QtCore import pyqtSlot, pyqtSignal, QObject
 
 from qutebrowser.utils import usertypes, message
 
 
-@dataclasses.dataclass
+@attr.s
 class Message:
 
     """Information about a shown message."""
 
-    level: usertypes.MessageLevel
-    text: str
+    level = attr.ib()
+    text = attr.ib()
 
 
-class MessageMock(QObject):
+class MessageMock:
 
     """Helper object for message_mock.
 
     Attributes:
+        Message: A object representing a message.
         messages: A list of Message objects.
-        questions: A list of Question objects.
-        _logger: The logger to use for messages/questions.
     """
 
-    got_message = pyqtSignal(usertypes.MessageLevel, str)
-    got_question = pyqtSignal(usertypes.Question)
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
+    def __init__(self):
         self.messages = []
-        self.questions = []
-        self._logger = logging.getLogger('messagemock')
 
-    @pyqtSlot(usertypes.MessageLevel, str)
     def _record_message(self, level, text):
-        self.got_message.emit(level, text)
         log_levels = {
             usertypes.MessageLevel.error: logging.ERROR,
             usertypes.MessageLevel.info: logging.INFO,
@@ -66,19 +56,13 @@ class MessageMock(QObject):
         }
         log_level = log_levels[level]
 
-        self._logger.log(log_level, text)
+        logging.getLogger('messagemock').log(log_level, text)
         self.messages.append(Message(level, text))
-
-    @pyqtSlot(usertypes.Question)
-    def _record_question(self, question):
-        self.got_question.emit(question)
-        self._logger.debug(question)
-        self.questions.append(question)
 
     def getmsg(self, level=None):
         """Get the only message in self.messages.
 
-        Raises AssertionError if there are multiple or no messages.
+        Raises ValueError if there are multiple or no messages.
 
         Args:
             level: The message level to check against, or None.
@@ -89,30 +73,20 @@ class MessageMock(QObject):
             assert msg.level == level
         return msg
 
-    def get_question(self):
-        """Get the only question in self.questions.
-
-        Raises AssertionError if there are multiple or no questions.
-        """
-        assert len(self.questions) == 1
-        return self.questions[0]
-
-    def connect(self):
-        """Start recording messages / questions."""
+    def patch(self):
+        """Start recording messages."""
         message.global_bridge.show_message.connect(self._record_message)
-        message.global_bridge.ask_question.connect(self._record_question)
         message.global_bridge._connected = True
 
-    def disconnect(self):
-        """Stop recording messages/questions."""
+    def unpatch(self):
+        """Stop recording messages."""
         message.global_bridge.show_message.disconnect(self._record_message)
-        message.global_bridge.ask_question.disconnect(self._record_question)
 
 
 @pytest.fixture
 def message_mock():
     """Fixture to get a MessageMock."""
     mmock = MessageMock()
-    mmock.connect()
+    mmock.patch()
     yield mmock
-    mmock.disconnect()
+    mmock.unpatch()

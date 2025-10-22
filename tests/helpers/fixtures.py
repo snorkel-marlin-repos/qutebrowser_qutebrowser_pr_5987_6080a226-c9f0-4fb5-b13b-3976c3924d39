@@ -33,8 +33,8 @@ import unittest.mock
 import types
 import mimetypes
 import os.path
-import dataclasses
 
+import attr
 import pytest
 import py.path  # pylint: disable=no-name-in-module
 from PyQt5.QtCore import QSize, Qt
@@ -87,12 +87,12 @@ class WinRegistryHelper:
 
     """Helper class for win_registry."""
 
-    @dataclasses.dataclass
+    @attr.s
     class FakeWindow:
 
         """A fake window object for the registry."""
 
-        registry: objreg.ObjectRegistry
+        registry = attr.ib()
 
         def windowTitle(self):
             return 'window title - qutebrowser'
@@ -276,11 +276,11 @@ def web_tab(request):
 
 def _generate_cmdline_tests():
     """Generate testcases for test_split_binding."""
-    @dataclasses.dataclass
+    @attr.s
     class TestCase:
 
-        cmd: str
-        valid: bool
+        cmd = attr.ib()
+        valid = attr.ib()
 
     separators = [';;', ' ;; ', ';; ', ' ;;']
     invalid = ['foo', '']
@@ -503,13 +503,19 @@ def cookiejar_and_cache(stubs, monkeypatch):
 
 
 @pytest.fixture
-def py_proc():
+def py_proc(tmp_path):
     """Get a python executable and args list which executes the given code."""
     if getattr(sys, 'frozen', False):
         pytest.skip("Can't be run when frozen")
 
     def func(code):
-        return (sys.executable, ['-c', textwrap.dedent(code.strip('\n'))])
+        code = textwrap.dedent(code.strip('\n'))
+        if '\n' in code:
+            py_file = tmp_path / 'py_proc.py'
+            py_file.write_text(code)
+            return (sys.executable, [str(py_file)])
+        else:
+            return (sys.executable, ['-c', code])
 
     return func
 

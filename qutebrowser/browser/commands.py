@@ -65,7 +65,7 @@ class CommandDispatcher:
 
     def _new_tabbed_browser(self, private):
         """Get a tabbed-browser from a new window."""
-        args = objects.qapp.arguments()
+        args = QApplication.instance().arguments()
         if private and '--single-process' in args:
             raise cmdutils.CommandError("Private windows are unavailable with "
                                         "the single-process process model.")
@@ -764,8 +764,7 @@ class CommandDispatcher:
         """
         cmdutils.check_exclusive((prev, next_), 'pn')
         cur_idx = self._tabbed_browser.widget.currentIndex()
-        if cur_idx == -1:
-            raise cmdutils.CommandError("Failed to get current tab for :tab-only")
+        assert cur_idx != -1
 
         def _to_close(i):
             """Helper method to check if a tab should be closed or not."""
@@ -1344,7 +1343,6 @@ class CommandDispatcher:
                       the case for QtWebKit. For QtWebEngine it may display
                       slightly different source.
                       Some JavaScript processing may be applied.
-                      Needs the optional Pygments dependency for highlighting.
         """
         tab = self._current_widget()
         try:

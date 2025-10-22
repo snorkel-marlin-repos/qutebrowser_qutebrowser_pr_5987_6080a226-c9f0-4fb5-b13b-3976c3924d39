@@ -37,6 +37,7 @@ from PyQt5.QtCore import (qVersion, QEventLoop, QDataStream, QByteArray,
                           QIODevice, QFileDevice, QSaveFile, QT_VERSION_STR,
                           PYQT_VERSION_STR, QObject, QUrl)
 from PyQt5.QtGui import QColor
+from PyQt5.QtWidgets import QApplication
 try:
     from PyQt5.QtWebKit import qWebKitVersion
 except ImportError:  # pragma: no cover
@@ -125,7 +126,7 @@ def is_single_process() -> bool:
     if objects.backend == usertypes.Backend.QtWebKit:
         return False
     assert objects.backend == usertypes.Backend.QtWebEngine, objects.backend
-    args = objects.qapp.arguments()
+    args = QApplication.instance().arguments()
     return '--single-process' in args
 
 
@@ -449,14 +450,14 @@ class EventLoop(QEventLoop):
 
     """A thin wrapper around QEventLoop.
 
-    Raises an exception when doing exec() multiple times.
+    Raises an exception when doing exec_() multiple times.
     """
 
     def __init__(self, parent: QObject = None) -> None:
         super().__init__(parent)
         self._executing = False
 
-    def exec(
+    def exec_(
             self,
             flags: QEventLoop.ProcessEventsFlags =
             cast(QEventLoop.ProcessEventsFlags, QEventLoop.AllEvents)
@@ -465,7 +466,7 @@ class EventLoop(QEventLoop):
         if self._executing:
             raise AssertionError("Eventloop is already running!")
         self._executing = True
-        status = super().exec(flags)
+        status = super().exec_(flags)
         self._executing = False
         return status
 

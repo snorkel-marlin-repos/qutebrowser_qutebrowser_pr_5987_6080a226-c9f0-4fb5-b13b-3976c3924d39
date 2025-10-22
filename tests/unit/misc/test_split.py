@@ -19,9 +19,7 @@
 
 """Tests for qutebrowser.misc.split."""
 
-import dataclasses
-from typing import List
-
+import attr
 import pytest
 
 from qutebrowser.misc import split
@@ -111,12 +109,12 @@ def _parse_split_test_data_str():
     Returns:
         A list of TestCase objects with str attributes: inp, keep, no_keep
     """
-    @dataclasses.dataclass
+    @attr.s
     class TestCase:
 
-        inp: str
-        keep: List[str]
-        no_keep: List[str]
+        inp = attr.ib()
+        keep = attr.ib()
+        no_keep = attr.ib()
 
     for line in test_data_str.splitlines():
         if not line:

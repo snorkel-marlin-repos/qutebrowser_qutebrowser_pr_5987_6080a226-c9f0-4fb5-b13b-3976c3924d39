@@ -22,9 +22,8 @@
 import os
 import os.path
 import textwrap
-import dataclasses
-from typing import Optional
 
+import attr
 import pytest
 import bs4
 
@@ -38,11 +37,11 @@ def collect_tests():
     return files
 
 
-@dataclasses.dataclass
+@attr.s
 class ParsedFile:
 
-    target: str
-    qtwebengine_todo: Optional[str]
+    target = attr.ib()
+    qtwebengine_todo = attr.ib()
 
 
 class InvalidFile(Exception):

@@ -26,12 +26,12 @@ import html
 import enum
 import shutil
 import argparse
-import dataclasses
-from typing import Any, List, Sequence, Tuple, Optional
+from typing import Any, List, Sequence, Tuple
 
+import attr
 from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import (QDialog, QPushButton, QHBoxLayout, QVBoxLayout, QLabel,
-                             QMessageBox, QWidget)
+from PyQt5.QtWidgets import (QApplication, QDialog, QPushButton, QHBoxLayout,
+                             QVBoxLayout, QLabel, QMessageBox, QWidget)
 from PyQt5.QtNetwork import QSslSocket
 
 from qutebrowser.config import config, configfiles
@@ -50,15 +50,15 @@ class _Result(enum.IntEnum):
     restart_webengine = QDialog.Accepted + 4
 
 
-@dataclasses.dataclass
+@attr.s
 class _Button:
 
     """A button passed to BackendProblemDialog."""
 
-    text: str
-    setting: str
-    value: Any
-    default: bool = False
+    text: str = attr.ib()
+    setting: str = attr.ib()
+    value: Any = attr.ib()
+    default: bool = attr.ib(default=False)
 
 
 def _other_backend(backend: usertypes.Backend) -> Tuple[usertypes.Backend, str]:
@@ -150,13 +150,15 @@ class _Dialog(QDialog):
             self.done(_Result.restart)
 
 
-@dataclasses.dataclass
+@attr.s
 class _BackendImports:
 
     """Whether backend modules could be imported."""
 
-    webkit_error: Optional[str] = None
-    webengine_error: Optional[str] = None
+    webkit_available: bool = attr.ib(default=None)
+    webengine_available: bool = attr.ib(default=None)
+    webkit_error: str = attr.ib(default=None)
+    webengine_error: str = attr.ib(default=None)
 
 
 class _BackendProblemChecker:
@@ -178,7 +180,7 @@ class _BackendProblemChecker:
 
         dialog = _Dialog(*args, **kwargs)
 
-        status = dialog.exec()
+        status = dialog.exec_()
         self._save_manager.save_all(is_exit=True)
 
         if status in [_Result.quit, QDialog.Rejected]:
@@ -234,7 +236,7 @@ class _BackendProblemChecker:
         if os.environ.get('QUTE_SKIP_WAYLAND_WEBGL_CHECK'):
             return
 
-        platform = objects.qapp.platformName()
+        platform = QApplication.instance().platformName()
         if platform not in ['wayland', 'wayland-egl']:
             return
 
@@ -282,15 +284,29 @@ class _BackendProblemChecker:
             from PyQt5.QtWebKit import qWebKitVersion
             from PyQt5 import QtWebKitWidgets
         except (ImportError, ValueError) as e:
+            results.webkit_available = False
             results.webkit_error = str(e)
         else:
-            if not qtutils.is_new_qtwebkit():
+            if qtutils.is_new_qtwebkit():
+                results.webkit_available = True
+            else:
+                results.webkit_available = False
                 results.webkit_error = "Unsupported legacy QtWebKit found"
 
         try:
             from PyQt5 import QtWebEngineWidgets
         except (ImportError, ValueError) as e:
+            results.webengine_available = False
             results.webengine_error = str(e)
+        else:
+            results.webengine_available = True
+
+        assert results.webkit_available is not None
+        assert results.webengine_available is not None
+        if not results.webkit_available:
+            assert results.webkit_error is not None
+        if not results.webengine_available:
+            assert results.webengine_error is not None
 
         return results
 
@@ -322,7 +338,7 @@ class _BackendProblemChecker:
                                    text="Could not initialize SSL support.",
                                    icon=QMessageBox.Critical,
                                    plain_text=False)
-            errbox.exec()
+            errbox.exec_()
             sys.exit(usertypes.Exit.err_init)
 
         assert not fatal
@@ -332,9 +348,9 @@ class _BackendProblemChecker:
         """Check for the modules needed for QtWebKit/QtWebEngine."""
         imports = self._try_import_backends()
 
-        if not imports.webkit_error and not imports.webengine_error:
+        if imports.webkit_available and imports.webengine_available:
             return
-        elif imports.webkit_error and imports.webengine_error:
+        elif not imports.webkit_available and not imports.webengine_available:
             text = ("<p>qutebrowser needs QtWebKit or QtWebEngine, but "
                     "neither could be imported!</p>"
                     "<p>The errors encountered were:<ul>"
@@ -348,11 +364,12 @@ class _BackendProblemChecker:
                                    text=text,
                                    icon=QMessageBox.Critical,
                                    plain_text=False)
-            errbox.exec()
+            errbox.exec_()
             sys.exit(usertypes.Exit.err_init)
         elif objects.backend == usertypes.Backend.QtWebKit:
-            if not imports.webkit_error:
+            if imports.webkit_available:
                 return
+            assert imports.webengine_available
             self._show_dialog(
                 backend=usertypes.Backend.QtWebKit,
                 because="QtWebKit could not be imported",
@@ -360,8 +377,9 @@ class _BackendProblemChecker:
                     html.escape(imports.webkit_error))
             )
         elif objects.backend == usertypes.Backend.QtWebEngine:
-            if not imports.webengine_error:
+            if imports.webengine_available:
                 return
+            assert imports.webkit_available
             self._show_dialog(
                 backend=usertypes.Backend.QtWebEngine,
                 because="QtWebEngine could not be imported",

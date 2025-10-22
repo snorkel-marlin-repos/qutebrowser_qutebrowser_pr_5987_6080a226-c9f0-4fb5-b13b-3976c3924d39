@@ -50,10 +50,10 @@ import itertools
 import functools
 import operator
 import json
-import dataclasses
 from typing import (Any, Callable, Dict as DictType, Iterable, Iterator,
                     List as ListType, Optional, Pattern, Sequence, Tuple, Union)
 
+import attr
 import yaml
 from PyQt5.QtCore import QUrl, Qt
 from PyQt5.QtGui import QColor
@@ -1522,9 +1522,17 @@ class ShellCommand(List):
     _show_valtype = False
 
     def __init__(self, placeholder: bool = False,
+                 completions: _Completions = None,
                  none_ok: bool = False) -> None:
         super().__init__(valtype=String(), none_ok=none_ok)
         self.placeholder = placeholder
+        self._completions = completions
+
+    def complete(self) -> _Completions:
+        if self._completions is not None:
+            return self._completions  # pragma: no cover
+        else:
+            return super().complete()
 
     def to_py(
             self,
@@ -1645,15 +1653,15 @@ class FuzzyUrl(BaseType):
             raise configexc.ValidationError(value, str(e))
 
 
-@dataclasses.dataclass
+@attr.s
 class PaddingValues:
 
     """Four padding values."""
 
-    top: int
-    bottom: int
-    left: int
-    right: int
+    top: int = attr.ib()
+    bottom: int = attr.ib()
+    left: int = attr.ib()
+    right: int = attr.ib()
 
 
 class Padding(Dict):

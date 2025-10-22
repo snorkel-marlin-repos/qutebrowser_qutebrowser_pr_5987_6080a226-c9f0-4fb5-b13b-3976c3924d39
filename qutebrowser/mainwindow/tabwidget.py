@@ -21,9 +21,9 @@
 
 import functools
 import contextlib
-import dataclasses
 from typing import Optional, cast
 
+import attr
 from PyQt5.QtCore import (pyqtSignal, pyqtSlot, Qt, QSize, QRect, QPoint,
                           QTimer, QUrl)
 from PyQt5.QtWidgets import (QTabWidget, QTabBar, QSizePolicy, QCommonStyle,
@@ -712,7 +712,7 @@ class TabBar(QTabBar):
             tabbed_browser.wheelEvent(e)
 
 
-@dataclasses.dataclass
+@attr.s
 class Layouts:
 
     """Layout information for tab.
@@ -720,9 +720,9 @@ class Layouts:
     Used by TabBarStyle._tab_layout().
     """
 
-    text: QRect
-    icon: QRect
-    indicator: QRect
+    text = attr.ib()
+    icon = attr.ib()
+    indicator = attr.ib()
 
 
 class TabBarStyle(QCommonStyle):
